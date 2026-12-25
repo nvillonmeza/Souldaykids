@@ -49,12 +49,12 @@ export default function AdminDashboardV2() {
             Hoy en SoulDay Kids
           </h1>
         </div>
-        <a
-          href="https://souldaykids.com/backoffice-soulday/dashboard/education/qr-access"
+        <Link
+          href="/admin/qr"
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 self-start"
         >
           <QrCode className="w-4 h-4" /> Abrir Escáner QR
-        </a>
+        </Link>
       </div>
 
       {/* KPIs */}
@@ -89,31 +89,21 @@ export default function AdminDashboardV2() {
           <h2 className="font-extrabold text-slate-900">Accesos Rápidos</h2>
           <div className="space-y-2">
             {[
-              { label: 'Directorio de Alumnos y CSV', href: '/admin/students', internal: true },
-              { label: 'Control QR y Carnets de Puerta', href: 'https://souldaykids.com/backoffice-soulday/dashboard/education/qr-access', internal: false },
-              { label: 'Matricular Alumnos Pendientes', href: 'https://souldaykids.com/backoffice-soulday/dashboard/enrollment/matriculate', internal: false },
-              { label: 'Abrir App de Profesoras/Padres', href: 'https://educations.souldaykids.com', internal: false },
-            ].map((a) =>
-              a.internal ? (
-                <Link
-                  key={a.label}
-                  href={a.href}
-                  className="flex items-center justify-between p-3 rounded-xl bg-[#fdfbf7] border border-[#ece5d9] hover:border-orange-300 text-sm font-bold text-slate-800 transition"
-                >
-                  <span>{a.label}</span>
-                  <ArrowRight className="w-4 h-4 text-orange-500" />
-                </Link>
-              ) : (
-                <a
-                  key={a.label}
-                  href={a.href}
-                  className="flex items-center justify-between p-3 rounded-xl bg-[#fdfbf7] border border-[#ece5d9] hover:border-orange-300 text-sm font-bold text-slate-800 transition"
-                >
-                  <span>{a.label}</span>
-                  <ArrowRight className="w-4 h-4 text-slate-400" />
-                </a>
-              ),
-            )}
+              { label: 'Directorio de Alumnos y CSV', href: '/admin/students' },
+              { label: 'Control QR y Carnets de Puerta', href: '/admin/qr' },
+              { label: 'Matricular Alumnos Pendientes', href: '/admin/enrollment' },
+              { label: 'Publicar en Bitácora Diaria', href: '/admin/daily-logs' },
+              { label: 'Salud y Alergias', href: '/admin/medical' },
+            ].map((a) => (
+              <Link
+                key={a.label}
+                href={a.href}
+                className="flex items-center justify-between p-3 rounded-xl bg-[#fdfbf7] border border-[#ece5d9] hover:border-orange-300 text-sm font-bold text-slate-800 transition"
+              >
+                <span>{a.label}</span>
+                <ArrowRight className="w-4 h-4 text-orange-500" />
+              </Link>
+            ))}
           </div>
         </div>
 

@@ -8,49 +8,27 @@ import {
   Baby,
   QrCode,
   UserPlus,
+  LayoutGrid,
   Utensils,
   Heart,
+  Shield,
   Mail,
   LogOut,
   Menu,
   X,
-  ExternalLink,
   Sparkles,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Hoy en SoulDay', href: '/admin', icon: Home, exact: true },
   { label: 'Alumnos y Familias', href: '/admin/students', icon: Baby },
-  {
-    label: 'Control QR (Puerta)',
-    href: 'https://souldaykids.com/backoffice-soulday/dashboard/education/qr-access',
-    icon: QrCode,
-    external: true,
-  },
-  {
-    label: 'Matriculación',
-    href: 'https://souldaykids.com/backoffice-soulday/dashboard/enrollment/matriculate',
-    icon: UserPlus,
-    external: true,
-  },
-  {
-    label: 'Bitácora Diaria',
-    href: 'https://souldaykids.com/backoffice-soulday/dashboard/preschool/daily-logs',
-    icon: Utensils,
-    external: true,
-  },
-  {
-    label: 'Salud y Alergias',
-    href: 'https://souldaykids.com/backoffice-soulday/dashboard/medical',
-    icon: Heart,
-    external: true,
-  },
-  {
-    label: 'Correos @souldaykids',
-    href: 'https://souldaykids.com/backoffice-soulday/dashboard/intranet/corporate-mail',
-    icon: Mail,
-    external: true,
-  },
+  { label: 'Matriculación', href: '/admin/enrollment', icon: UserPlus },
+  { label: 'Salas y Grupos', href: '/admin/courses', icon: LayoutGrid },
+  { label: 'Control QR (Puerta)', href: '/admin/qr', icon: QrCode },
+  { label: 'Bitácora Diaria', href: '/admin/daily-logs', icon: Utensils },
+  { label: 'Salud y Alergias', href: '/admin/medical', icon: Heart },
+  { label: 'Equipo y Accesos', href: '/admin/users', icon: Shield },
+  { label: 'Correos @souldaykids', href: '/admin/mail', icon: Mail },
 ];
 
 export default function AdminLayoutV2({
@@ -130,22 +108,9 @@ export default function AdminLayoutV2({
           <nav className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
-              const active = !item.external && (item.exact ? pathname === item.href : pathname?.startsWith(item.href));
-              if (item.external) {
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-[#fdfbf7] hover:text-slate-900 transition"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className="w-4 h-4 text-slate-400" />
-                      {item.label}
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
-                  </a>
-                );
-              }
+              const active = item.exact
+                ? pathname === item.href
+                : pathname?.startsWith(item.href);
               return (
                 <Link
                   key={item.label}
