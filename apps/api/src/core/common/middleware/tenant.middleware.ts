@@ -1,6 +1,4 @@
 import {
-  BadRequestException,
-  ForbiddenException,
   Injectable,
   NestMiddleware,
   NotFoundException,
@@ -10,25 +8,101 @@ import { Request, Response, NextFunction } from 'express';
 import { PrismaService } from '../../database/prisma.service';
 
 export interface RequestWithTenant extends Request {
-  tenant: any; // Type this properly with Prisma generated types if possible, or leave as any for now
+  tenant: any;
 }
+
+interface CachedTenant {
+  tenant: any;
+  expiresAt: number;
+}
+
+const TENANT_CACHE_TTL_MS = 60 * 1000; // 60 segundos
+const RESERVED_SUBDOMAINS = new Set(['www', 'educations', 'mail', 'api', 'admin']);
 
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {
   private readonly logger = new Logger(TenantMiddleware.name);
-  constructor(private prisma: PrismaService) { }
+  private readonly cache = new Map<string, CachedTenant>();
+  private readonly defaultSlug = process.env.DEFAULT_TENANT_SLUG || 'soulday';
+
+  constructor(private prisma: PrismaService) {}
+
+  private getCached(key: string): any | null {
+    const entry = this.cache.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.expiresAt) {
+      this.cache.delete(key);
+      return null;
+    }
+    return entry.tenant;
+  }
+
+  private setCached(key: string, tenant: any): void {
+    this.cache.set(key, {
+      tenant,
+      expiresAt: Date.now() + TENANT_CACHE_TTL_MS,
+    });
+  }
 
   async use(req: RequestWithTenant, res: Response, next: NextFunction) {
-    // Para SoulDay Kids (Single-Tenant), siempre usamos el tenant 'soulday'
-    const tenant = await this.prisma.tenant.findUnique({
-      where: { slug: 'soulday' }
-    });
+    const headerTenantId = (req.headers['x-tenant-id'] as string | undefined)?.trim();
+    const rawHost = (
+      (req.headers['x-tenant-domain'] as string | undefined) ||
+      (req.headers['x-forwarded-host'] as string | undefined) ||
+      req.headers.host ||
+      ''
+    )
+      .split(',')[0]
+      .trim()
+      .toLowerCase()
+      .replace(/:\d+$/, '')
+      .replace(/^www\./, '');
+
+    const cacheKey = headerTenantId ? `id:${headerTenantId}` : `host:${rawHost || this.defaultSlug}`;
+    const cached = this.getCached(cacheKey);
+    if (cached) {
+      req.tenant = cached;
+      return next();
+    }
+
+    let tenant: any = null;
+
+    // 1. Resolución explícita por header x-tenant-id
+    if (headerTenantId) {
+      tenant = await this.prisma.tenant.findFirst({
+        where: { OR: [{ id: headerTenantId }, { slug: headerTenantId }] },
+      });
+    }
+
+    // 2. Resolución por dominio personalizado o subdominio (<slug>.dominio.com)
+    if (!tenant && rawHost && !rawHost.includes('localhost') && !/^\d+\.\d+\.\d+\.\d+$/.test(rawHost)) {
+      tenant = await this.prisma.tenant.findFirst({
+        where: { customDomain: rawHost },
+      });
+
+      if (!tenant) {
+        const parts = rawHost.split('.');
+        if (parts.length >= 3 && !RESERVED_SUBDOMAINS.has(parts[0])) {
+          tenant = await this.prisma.tenant.findUnique({
+            where: { slug: parts[0] },
+          });
+        }
+      }
+    }
+
+    // 3. Fallback seguro al tenant por defecto ('soulday')
+    if (!tenant) {
+      tenant = await this.prisma.tenant.findUnique({
+        where: { slug: this.defaultSlug },
+      });
+    }
 
     if (!tenant) {
-      this.logger.error('TENANT SOULDAY NO ENCONTRADO EN LA BASE DE DATOS');
+      this.logger.error(`TENANT NO ENCONTRADO (host=${rawHost}, defaultSlug=${this.defaultSlug})`);
       throw new NotFoundException('Institución no configurada correctamente.');
     }
 
+    this.setCached(cacheKey, tenant);
     req.tenant = tenant;
     next();
   }

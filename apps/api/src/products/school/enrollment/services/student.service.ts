@@ -526,10 +526,11 @@ export class StudentService {
       ...data
     } = dto;
     
-    // Para SoulDay Kids, siempre usamos el slug 'soulday'
-    const tenant = await this.prisma.tenant.findUnique({
-      where: { slug: 'soulday' }
-    });
+    // Resolver institución dinámicamente por slug con fallback seguro a 'soulday'
+    const targetSlug = (tenantSlug || process.env.DEFAULT_TENANT_SLUG || 'soulday').trim().toLowerCase();
+    const tenant =
+      (await this.prisma.tenant.findUnique({ where: { slug: targetSlug } })) ||
+      (await this.prisma.tenant.findUnique({ where: { slug: process.env.DEFAULT_TENANT_SLUG || 'soulday' } }));
 
     if (!tenant) throw new Error("Institución no encontrada");
 
