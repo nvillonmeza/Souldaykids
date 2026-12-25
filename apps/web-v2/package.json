@@ -1,0 +1,25 @@
+{
+  "name": "@sistema-edu/web-v2",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3300",
+    "build": "next build",
+    "start": "next start -p 3300 -H 0.0.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.13.4",
+    "lucide-react": "^0.563.0",
+    "next": "16.1.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "tailwindcss": "^4.1.0",
+    "typescript": "5.9.2"
+  }
+}

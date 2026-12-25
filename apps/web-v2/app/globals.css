@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root {
+  --bg-warm: #fdfbf7;
+  --surface: #ffffff;
+  --border-warm: #ece5d9;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --brand-coral: #f97316;
+  --brand-sky: #0284c7;
+  --brand-mint: #10b981;
+}
+
+body {
+  background-color: var(--bg-warm);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
