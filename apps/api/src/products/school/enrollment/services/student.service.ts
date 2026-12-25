@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@core/database/prisma.service';
+import { MediaStorageService } from '@core/common/services/media-storage.service';
 import { CreateStudentDto } from '../dto/create-student.dto';
 import { randomBytes } from 'crypto';
 import { UpdateAdmissionFichaDto } from '../dto/update-admission-ficha.dto';
@@ -9,7 +10,10 @@ import axios from 'axios';
 
 @Injectable()
 export class StudentService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private mediaStorage: MediaStorageService,
+  ) {}
 
   async create(tenantId: string, dto: CreateStudentDto) {
     const code = randomBytes(4).toString('hex').toUpperCase();
@@ -252,11 +256,14 @@ export class StudentService {
           include: { guardian: { include: { user: true } } }
         });
         if (fatherRel) {
+          const fatherEmailClean = dto.fatherEmail?.trim().toLowerCase();
           await tx.guardian.update({
             where: { id: fatherRel.guardianId },
-            data: { 
-              identificationNumber: dto.fatherPhone,
-              user: { update: { email: dto.fatherEmail } }
+            data: {
+              ...(dto.fatherPhone ? { phoneNumber: dto.fatherPhone.trim() } : {}),
+              ...(fatherEmailClean && fatherEmailClean.includes('@')
+                ? { user: { update: { email: fatherEmailClean } } }
+                : {}),
             }
           });
         }
@@ -268,14 +275,40 @@ export class StudentService {
           include: { guardian: { include: { user: true } } }
         });
         if (motherRel) {
+          const motherEmailClean = dto.motherEmail?.trim().toLowerCase();
           await tx.guardian.update({
             where: { id: motherRel.guardianId },
-            data: { 
-              identificationNumber: dto.motherPhone,
-              user: { update: { email: dto.motherEmail } }
+            data: {
+              ...(dto.motherPhone ? { phoneNumber: dto.motherPhone.trim() } : {}),
+              ...(motherEmailClean && motherEmailClean.includes('@')
+                ? { user: { update: { email: motherEmailClean } } }
+                : {}),
             }
           });
         }
+      }
+
+      // 4. Fuente Única de Verdad: sincronizar cambios en StudentAdmission si existe
+      const existingAdmission = await tx.studentAdmission.findUnique({
+        where: { studentId: id },
+      });
+      if (existingAdmission) {
+        const fullName = [student.firstName, student.lastName].filter(Boolean).join(' ').trim();
+        await tx.studentAdmission.update({
+          where: { studentId: id },
+          data: {
+            ...(fullName ? { studentFullName: fullName } : {}),
+            ...(dto.identification !== undefined ? { studentIdentification: dto.identification } : {}),
+            ...(dto.address !== undefined ? { studentAddress: dto.address } : {}),
+            ...(dto.placeOfBirth !== undefined ? { studentBirthPlace: dto.placeOfBirth } : {}),
+            ...(dto.bloodType !== undefined ? { studentBloodType: dto.bloodType } : {}),
+            ...(dto.allergies !== undefined ? { otherTreatments: dto.allergies } : {}),
+            ...(dto.fatherPhone !== undefined ? { fatherCellPhone: dto.fatherPhone } : {}),
+            ...(dto.fatherEmail !== undefined ? { fatherEmail: dto.fatherEmail?.trim().toLowerCase() } : {}),
+            ...(dto.motherPhone !== undefined ? { motherCellPhone: dto.motherPhone } : {}),
+            ...(dto.motherEmail !== undefined ? { motherEmail: dto.motherEmail?.trim().toLowerCase() } : {}),
+          },
+        });
       }
 
       return student;
@@ -439,12 +472,31 @@ export class StudentService {
   }
 
   async submitAdmission(tenantId: string, studentId: string, dto: any) {
+    const persistedDto = {
+      ...dto,
+      ...(dto.studentPhotoUrl !== undefined
+        ? { studentPhotoUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.studentPhotoUrl) }
+        : {}),
+      ...(dto.fatherSignatureUrl !== undefined
+        ? { fatherSignatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.fatherSignatureUrl) }
+        : {}),
+      ...(dto.motherSignatureUrl !== undefined
+        ? { motherSignatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.motherSignatureUrl) }
+        : {}),
+      ...(dto.repSignatureUrl !== undefined
+        ? { repSignatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.repSignatureUrl) }
+        : {}),
+      ...(dto.signatureUrl !== undefined
+        ? { signatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.signatureUrl) }
+        : {}),
+    };
+
     return this.prisma.$transaction(async (tx) => {
       // 1. Guardar o actualizar los datos de la ficha
       await tx.studentAdmission.upsert({
         where: { studentId },
-        create: { ...dto, studentId, tenantId },
-        update: { ...dto, tenantId }
+        create: { ...persistedDto, studentId, tenantId },
+        update: { ...persistedDto, tenantId }
       });
       // 2. Marcar al estudiante como matriculado/completado
       await tx.student.update({
@@ -511,7 +563,7 @@ export class StudentService {
           studentBirthDate: data.studentBirthDate || null,
           studentBirthPlace: data.studentBirthPlace || null,
           studentAddress: data.studentAddress?.trim() || null,
-          studentPhotoUrl: data.studentPhotoUrl || null,
+          studentPhotoUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.studentPhotoUrl),
           studentBloodType: studentBloodType || null,
           courseApplied: data.courseApplied || null,
           period: data.period || '2026',
@@ -521,20 +573,20 @@ export class StudentService {
           fatherIdentification: data.fatherIdentification?.trim() || null,
           fatherCellPhone: data.fatherCellPhone?.trim() || null,
           fatherEmail: data.fatherEmail?.trim().toLowerCase() || null,
-          fatherSignatureUrl: data.fatherSignatureUrl || null,
+          fatherSignatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.fatherSignatureUrl),
 
           motherFullName: data.motherFullName?.trim() || null,
           motherIdentification: data.motherIdentification?.trim() || null,
           motherCellPhone: data.motherCellPhone?.trim() || null,
           motherEmail: data.motherEmail?.trim().toLowerCase() || null,
-          motherSignatureUrl: data.motherSignatureUrl || null,
+          motherSignatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.motherSignatureUrl),
 
           hasOtherRep: Boolean(data.hasOtherRep),
           repFullName: data.repFullName?.trim() || null,
           repIdentification: data.repIdentification?.trim() || null,
           repCellPhone: data.repCellPhone?.trim() || null,
           repRelation: data.repRelation?.trim() || null,
-          repSignatureUrl: data.repSignatureUrl || null,
+          repSignatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.repSignatureUrl),
 
           financialResponsible: data.financialResponsible || 'DAD',
           hasExternalSupport: Boolean(data.hasExternalSupport),
@@ -547,7 +599,7 @@ export class StudentService {
 
           acceptedContract: data.acceptedContract === true || data.acceptedContract === 'true',
           authorizeImage: data.authorizeImage === true || data.authorizeImage === 'true',
-          signatureUrl: signature || data.signatureUrl || null,
+          signatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', signature || data.signatureUrl),
           submittedAt: new Date(),
         }
       });

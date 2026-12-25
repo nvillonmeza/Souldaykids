@@ -1,11 +1,15 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '@core/database/prisma.service';
+import { TransactionalMailService } from '@core/common/services/transactional-mail.service';
 import { CreateEnrollmentDto } from '../dto/create-enrollment.dto';
 import { EnrollmentStatus, UserRole, UserStatus } from '@prisma/client';
 
 @Injectable()
 export class EnrollmentService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private mailService: TransactionalMailService,
+  ) {}
 
   async enroll(tenantId: string, dto: CreateEnrollmentDto) {
     // Check if already enrolled in this course
@@ -75,6 +79,26 @@ export class EnrollmentService {
           where: { id: tu.id },
           data: { status: UserStatus.ACTIVE },
         });
+      }
+
+      // Enviar correo de bienvenida de forma asíncrona (no bloquea la matrícula si SMTP falla o no está activo)
+      const parentEmail = sg.guardian?.user?.email;
+      if (parentEmail) {
+        const studentName = [
+          enrollment.student?.firstName,
+          enrollment.student?.lastName,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .trim();
+        this.mailService
+          .sendEnrollmentWelcomeEmail({
+            to: parentEmail,
+            parentName: sg.guardian?.user?.fullName || 'Representante',
+            studentName: studentName || 'tu pequeño/a',
+            courseName: enrollment.course?.name || 'SoulDay Kids',
+          })
+          .catch(() => {});
       }
     }
 

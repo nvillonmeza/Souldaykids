@@ -1,24 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@core/database/prisma.service';
+import { MediaStorageService } from '@core/common/services/media-storage.service';
 import { CreateDailyLogDto } from '../dto/create-daily-log.dto';
-import * as fs from 'fs';
-import * as path from 'path';
-import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class DailyLogService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private mediaStorage: MediaStorageService,
+  ) {}
 
   // ─── Upload de media (foto o video) ────────────────────────────────────────
   async uploadMedia(tenantId: string, file: Express.Multer.File): Promise<{ url: string }> {
-    const uploadDir = path.resolve(process.cwd(), 'uploads', 'tenants', tenantId, 'daily-logs');
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    const ext = path.extname(file.originalname) || '';
-    const filename = `${uuidv4()}${ext}`;
-    fs.writeFileSync(path.join(uploadDir, filename), file.buffer);
-    return { url: `/uploads/tenants/${tenantId}/daily-logs/${filename}` };
+    const stored = this.mediaStorage.saveUploadedFile(tenantId, 'daily-logs', file);
+    return { url: stored.url };
   }
 
   // ─── Crear registro ─────────────────────────────────────────────────────────
