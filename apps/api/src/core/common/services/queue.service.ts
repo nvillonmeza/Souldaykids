@@ -6,6 +6,7 @@ import { RedisService } from './redis.service';
 import {
   TransactionalMailService,
   EnrollmentWelcomePayload,
+  QrGateAlertPayload,
 } from './transactional-mail.service';
 
 export interface R2MediaSyncPayload {
@@ -55,9 +56,14 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
 
       this.mailWorker = new Worker(
         'soulday-mail',
-        async (job: Job<EnrollmentWelcomePayload>) => {
+        async (job: Job<any>) => {
           if (job.name === 'enrollment-welcome') {
-            const res = await this.mailService.sendEnrollmentWelcomeEmail(job.data);
+            const res = await this.mailService.sendEnrollmentWelcomeEmail(job.data as EnrollmentWelcomePayload);
+            if (!res.sent && res.reason !== 'smtp_not_configured' && res.reason !== 'invalid_email') {
+              throw new Error(res.reason || 'SMTP delivery failed');
+            }
+          } else if (job.name === 'qr-gate-alert') {
+            const res = await this.mailService.sendQrGateAlertEmail(job.data as QrGateAlertPayload);
             if (!res.sent && res.reason !== 'smtp_not_configured' && res.reason !== 'invalid_email') {
               throw new Error(res.reason || 'SMTP delivery failed');
             }
@@ -121,6 +127,19 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     }
     // Fallback seguro si Redis está reiniciando
     this.mailService.sendEnrollmentWelcomeEmail(payload).catch(() => {});
+  }
+
+  async enqueueQrGateAlert(payload: QrGateAlertPayload): Promise<void> {
+    if (this.mailQueue && this.redisService.isReady()) {
+      await this.mailQueue.add('qr-gate-alert', payload, {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 4000 },
+        removeOnComplete: 200,
+        removeOnFail: 200,
+      });
+      return;
+    }
+    this.mailService.sendQrGateAlertEmail(payload).catch(() => {});
   }
 
   async enqueueR2MediaSync(payload: R2MediaSyncPayload): Promise<void> {

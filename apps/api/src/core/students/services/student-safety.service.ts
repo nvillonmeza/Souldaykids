@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { MediaStorageService } from '../../common/services/media-storage.service';
 
 @Injectable()
 export class StudentSafetyService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private mediaStorage: MediaStorageService,
+  ) {}
 
   // AUTHORIZED PICKUPS
   async getAuthorizedPickups(tenantId: string, studentId: string) {
@@ -18,9 +22,18 @@ export class StudentSafetyService {
   }
 
   async addAuthorizedPickup(tenantId: string, studentId: string, data: any) {
+    const persistedPhoto = data?.photoUrl
+      ? await this.mediaStorage.saveBase64Image(tenantId, 'admissions', data.photoUrl)
+      : null;
+
     return this.prisma.authorizedPickup.create({
       data: {
-        ...data,
+        firstName: (data.firstName || '').trim(),
+        lastName: (data.lastName || '').trim(),
+        identification: (data.identification || '').trim(),
+        relationship: (data.relationship || 'AUTORIZADO').trim(),
+        phone: (data.phone || '').trim(),
+        photoUrl: persistedPhoto,
         tenantId,
         studentId,
       },

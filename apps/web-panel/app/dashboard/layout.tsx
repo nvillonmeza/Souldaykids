@@ -20,7 +20,8 @@ import {
     Menu,
     X,
     ExternalLink,
-    Home
+    Home,
+    QrCode
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -53,6 +54,7 @@ const NAV_SECTIONS: NavSection[] = [
             { label: 'Matriculación', href: '/dashboard/enrollment/matriculate', icon: UserPlus, adminOnly: true },
             { label: 'Salas y Grupos', href: '/dashboard/academic/courses', icon: LayoutGrid, adminOnly: true },
             { label: 'Bitácora Diaria', href: '/dashboard/preschool/daily-logs', icon: Utensils },
+            { label: 'Control QR (Puerta)', href: '/dashboard/education/qr-access', icon: QrCode },
             { label: 'Salud y Alergias', href: '/dashboard/medical', icon: Heart },
         ],
     },
