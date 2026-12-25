@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SistemaEDU | Super Admin Master</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --sidebar-width: 280px;
+      --bg-dark: #090b10;
+      --bg-card: #12151c;
+      --bg-hover: #1c212c;
+      --border: #232834;
+      --text-main: #f0f2f5;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-glow: rgba(16, 185, 129, 0.1);
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --font: 'Outfit', -apple-system, sans-serif;
+      --glass: rgba(18, 21, 28, 0.8);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .sidebar-nav {
+      padding: 24px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: var(--primary-glow);
+      color: var(--primary);
+    }
+
+    .nav-item i {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      height: 72px;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(10px);
+      background: var(--glass);
+    }
+
+    .content {
+      padding: 32px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* CONTENT UI */
+    .page-title {
+      margin: 0 0 24px 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    /* TABLES */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 16px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pill-green {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+
+    .pill-blue {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+    }
+
+    .pill-red {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-main);
+    }
+
+    .btn-icon {
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 95%;
+      max-width: 600px;
+      padding: 32px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    .color-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="color"] {
+      width: 50px;
+      height: 50px;
+      padding: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      padding: 16px 24px;
+      background: var(--bg-card);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      color: white;
+      transform: translateX(150%);
+      transition: 0.4s;
+      z-index: 5000;
+    }
+
+    .toast-show {
+      transform: translateX(0) !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="toast">Operación exitosa</div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-box"><i data-lucide="shield-check" style="color:white;width:24px"></i></div>
+      <div style="display:flex; flex-direction:column">
+        <span style="font-weight:700; font-size:1.1rem; line-height:1">SistemaEDU</span>
+        <span style="font-size:0.75rem; color:var(--text-muted)">Super Admin Panel</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-item active" onclick="navigate('dashboard', this)"><i data-lucide="layout-grid"></i> Dashboard
+      </div>
+      <div class="nav-item" onclick="navigate('tenants', this)"><i data-lucide="school"></i> Instituciones</div>
+      <div class="nav-item" onclick="navigate('plans', this)"><i data-lucide="gem"></i> Gestión de Planes</div>
+      <div class="nav-item" onclick="navigate('billing', this)"><i data-lucide="credit-card"></i> Finanzas & MRR</div>
+      <div class="nav-item" onclick="navigate('users', this)"><i data-lucide="users"></i> Usuarios Globales</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="header">
+      <div style="display:flex; align-items:center; gap:16px"><span style="color:var(--text-muted)">Master
+          Management</span></div>
+      <button class="btn btn-ghost" onclick="recargarTodo()"><i data-lucide="refresh-cw"></i> Actualizar</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page" style="display:block">
+        <h1 class="page-title">SaaS Analytics</h1>
+        <div class="grid-stats">
+          <div class="stat-card">
+            <div class="stat-label">Tenants</div>
+            <div class="stat-value" id="stat-tenants">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">MRR Mensual</div>
+            <div class="stat-value" style="color:var(--primary)" id="stat-revenue">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Usuarios</div>
+            <div class="stat-value">1,204</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Planes</div>
+            <div class="stat-value" id="stat-plans">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TENANTS -->
+      <div id="page-tenants" class="page" style="display:none">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px">
+          <h1 class="page-title" style="margin:0">Instituciones</h1>
+          <button class="btn btn-primary" onclick="openModal('modalCrearTenant')"><i data-lucide="plus"></i> Nueva
+            Instancia</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Logo / Identidad</th>
+                <th>Plan</th>
+                <th>Branding</th>
+                <th style="text-align:right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="lista-tenants"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PLANS & OTHERS (KEEP EXISTING LOGIC) -->
+      <div id="page-plans" class="page" style="display:none">
+        <h1 class="page-title">Planes SaaS</h1>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Plan</th>
+                <th>Precio</th>
+                <th>Límites</th>
+                <th>Estado</th>
+                <th style="text-align:right">Editar</th>
+              </tr>
+            </thead>
+            <tbody id="lista-planes"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="page-billing" class="page" style="display:none">
+        <h1 class="page-title">MRR Detail</h1>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Tenant</th>
+                <th>Plan</th>
+                <th>Ingreso</th>
+              </tr>
+            </thead>
+            <tbody id="billing-list"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="page-users" class="page" style="display:none">
+        <h1 class="page-title">Identidades</h1>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Estado</th>
+                <th style="text-align:right">Accion</th>
+              </tr>
+            </thead>
+            <tbody id="lista-usuarios"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL BRANDING -->
+  <div class="modal-overlay" id="modalBranding">
+    <div class="modal">
+      <h2 style="margin-top:0">Branding de Institución</h2>
+      <input type="hidden" id="br-id">
+
+      <div class="input-group">
+        <label>Logotipo (URL o Subir PNG/JPEG)</label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input type="text" id="br-logo" placeholder="https://ejemplo.com/logo.png" style="flex: 1;">
+          <label class="btn btn-ghost"
+            style="margin: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 44px; padding: 0;"
+            title="Subir imagen">
+            <i data-lucide="upload" style="width: 18px; height: 18px;"></i>
+            <input type="file" id="br-logo-file" accept="image/png, image/jpeg" style="display: none;">
+          </label>
+        </div>
+        <div id="br-logo-preview"
+          style="margin-top:10px; height:60px; display:flex; align-items:center; background:#0d1117; border-radius:12px; padding:10px">
+          <span style="font-size:0.7rem; color:var(--text-muted)">Vista previa no disponible</span>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+        <div class="input-group">
+          <label>Color Primario</label>
+          <div class="color-input-wrapper">
+            <input type="color" id="br-primary">
+            <input type="text" id="br-primary-hex" readonly style="width:100px">
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Color Secundario</label>
+          <div class="color-input-wrapper">
+            <input type="color" id="br-secondary">
+            <input type="text" id="br-secondary-hex" readonly style="width:100px">
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:32px">
+        <button class="btn btn-ghost" onclick="closeModal('modalBranding')">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarBranding()">💾 Guardar Branding</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTHERS (Simplificados) -->
+  <div class="modal-overlay" id="modalCrearTenant">
+    <div class="modal">
+      <h2>Nuevo Tenant</h2>
+      <div class="input-group"><label>Nombre</label><input type="text" id="nt-name"></div>
+      <div class="input-group"><label>Slug</label><input type="text" id="nt-slug"></div>
+      <div class="input-group"><label>Email Dueño</label><input type="email" id="nt-email"></div>
+      <div style="display:flex; justify-content:flex-end; gap:12px"><button class="btn btn-ghost"
+          onclick="closeModal('modalCrearTenant')">Cerrar</button><button class="btn btn-primary"
+          onclick="crearTenant()">Desplegar</button></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/saas/sistemaedu';
+    const SUPER_ADMIN_KEY = 'koreeduec-superadmin-525b9d8123746b8e24d16b44a4e24f70794ac92a42422fe9';
+
+    async function api(path, opts = {}) {
+      opts.headers = { ...opts.headers, 'Content-Type': 'application/json', 'x-super-admin-key': SUPER_ADMIN_KEY };
+      const res = await fetch(`${API_BASE}${path}`, opts);
+      if (!res.ok) throw await res.json().catch(() => ({}));
+      return res.json();
+    }
+
+    function toast(msg, color = '#10b981') {
+      const el = document.getElementById('toast'); el.textContent = msg; el.style.borderLeftColor = color;
+      el.classList.add('toast-show'); setTimeout(() => el.classList.remove('toast-show'), 4000);
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function navigate(pageId, el) {
+      document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.getElementById(`page-${pageId}`).style.display = 'block';
+      el.classList.add('active'); recargarTodo();
+    }
+
+    // --- TENANTS & BRANDING ---
+    async function cargarTenants() {
+      const d = await api('/tenants');
+      document.getElementById('stat-tenants').textContent = d.meta.count;
+      document.getElementById('lista-tenants').innerHTML = d.data.map(t => {
+        const logo = t.logoUrl || 'https://via.placeholder.com/40';
+        return `
+        <tr>
+          <td><div style="display:flex; align-items:center; gap:12px">
+            <img src="${logo}" style="width:32px; height:32px; border-radius:6px; background:white; object-fit:contain">
+            <strong>${t.name}</strong>
+          </div></td>
+          <td><code>${t.slug}</code></td>
+          <td><span class="pill pill-blue">${t.plan}</span></td>
+          <td>
+            <div style="display:flex; gap:6px">
+                <div style="width:20px; height:20px; border-radius:4px; background:${t.primaryColor || '#10b981'}" title="Primario"></div>
+                <div style="width:20px; height:20px; border-radius:4px; background:${t.secondaryColor || '#3b82f6'}" title="Secundario"></div>
+            </div>
+          </td>
+          <td style="text-align:right">
+            <button class="btn btn-ghost btn-icon" onclick="editarBranding('${t.id}')" title="Configurar Branding"><i data-lucide="palette"></i></button>
+            <button class="btn btn-ghost btn-icon" onclick="banTenant('${t.id}', 'SUSPENDED')"><i data-lucide="shield-off"></i></button>
+          </td>
+        </tr>
+      `}).join('');
+      lucide.createIcons();
+    }
+
+    async function editarBranding(id) {
+      const d = await api(`/tenants/${id}`);
+      const t = d.data || d; // Handle possible wrapper
+      document.getElementById('br-id').value = id;
+      document.getElementById('br-logo').value = t.logoUrl || '';
+      document.getElementById('br-primary').value = t.primaryColor || '#10b981';
+      document.getElementById('br-primary-hex').value = t.primaryColor || '#10b981';
+      document.getElementById('br-secondary').value = t.secondaryColor || '#3b82f6';
+      document.getElementById('br-secondary-hex').value = t.secondaryColor || '#3b82f6';
+
+      updateLogoPreview(t.logoUrl);
+      openModal('modalBranding');
+    }
+
+    function updateLogoPreview(url) {
+      const preview = document.getElementById('br-logo-preview');
+      if (url) preview.innerHTML = `<img src="${url}" style="height:40px; object-fit:contain">`;
+      else preview.innerHTML = `<span style="font-size:0.7rem; color:var(--text-muted)">Sin logotipo</span>`;
+    }
+
+    document.getElementById('br-logo').addEventListener('input', (e) => updateLogoPreview(e.target.value));
+
+    document.getElementById('br-logo-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const result = ev.target.result;
+        document.getElementById('br-logo').value = result;
+        updateLogoPreview(result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('br-primary').addEventListener('input', (e) => document.getElementById('br-primary-hex').value = e.target.value);
+    document.getElementById('br-secondary').addEventListener('input', (e) => document.getElementById('br-secondary-hex').value = e.target.value);
+
+    async function guardarBranding() {
+      const id = document.getElementById('br-id').value;
+      const payload = {
+        logoUrl: document.getElementById('br-logo').value,
+        primaryColor: document.getElementById('br-primary').value,
+        secondaryColor: document.getElementById('br-secondary').value,
+        extraSettings: {}
+      };
+      try {
+        await api(`/tenants/${id}/settings`, { method: 'PATCH', body: JSON.stringify(payload) });
+        toast('Identidad actualizada correctamente'); closeModal('modalBranding'); cargarTenants();
+      } catch (e) { toast('Error al sincronizar branding', '#ef4444'); }
+    }
+
+    // --- PLANES, BILLING & USERS (STUBBED FOR ACCURACY) ---
+    async function cargarPlanes() { const p = await api('/plans'); document.getElementById('lista-planes').innerHTML = p.map(x => `<tr><td>${x.name}</td><td>$${x.monthlyPrice}</td><td>${x.maxStudents} Alum</td><td>${x.isActive ? 'Activo' : 'No'}</td><td style="text-align:right"><button class="btn btn-ghost">⚙️</button></td></tr>`).join(''); }
+    async function cargarBilling() { const b = await api('/billing/summary'); document.getElementById('stat-revenue').textContent = `$${b.totalRevenue.toFixed(2)}`; document.getElementById('billing-list').innerHTML = b.details.map(x => `<tr><td>${x.name}</td><td>${x.plan}</td><td>$${x.monthlyFee}</td></tr>`).join(''); }
+    async function cargarUsuarios() { const u = await api('/users'); document.getElementById('lista-usuarios').innerHTML = u.data.map(x => `<tr><td>${x.fullName}</td><td>${x.email}</td><td>Activo</td><td style="text-align:right"><button class="btn btn-ghost">🚫</button></td></tr>`).join(''); }
+
+    function recargarTodo() { cargarTenants(); cargarPlanes(); cargarBilling(); cargarUsuarios(); }
+    lucide.createIcons();
+    recargarTodo();
+  </script>
+</body>
+
+</html>

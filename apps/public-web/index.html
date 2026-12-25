@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/mascot.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>SoulDay Kids - Donde el Corazón y la Mente Crecen Juntos</title>
+  <meta name="description"
+    content="Centro de desarrollo infantil con metodologías innovadoras y ambiente seguro para niños." />
+</head>
+
+<body>
+  <div id="root"></div>
+  <script>
+    // Aggressive Service Worker cleanup to fix "stuck" versions
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for (let registration of registrations) {
+          registration.unregister();
+          console.log('[DEBUG] Service Worker unmounted to force update.');
+        }
+        if (registrations.length > 0) window.location.reload();
+      });
+    }
+  </script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

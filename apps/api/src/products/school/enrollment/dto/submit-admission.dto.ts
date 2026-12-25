@@ -1,0 +1,41 @@
+import { IsNotEmpty, IsOptional, IsBoolean, IsString } from 'class-validator';
+
+export class SubmitAdmissionDto {
+  @IsOptional() @IsString() period?: string;
+  @IsOptional() @IsString() courseApplied?: string;
+  @IsBoolean() prevAdmissionRequested: boolean;
+  @IsOptional() @IsString() studentPhotoUrl?: string;
+  @IsNotEmpty() @IsString() studentFullName: string;
+  @IsNotEmpty() @IsString() studentBirthDate: string;
+  @IsNotEmpty() @IsString() studentBirthPlace: string;
+  @IsNotEmpty() @IsString() studentAddress: string;
+  @IsNotEmpty() @IsString() studentIdentification: string;
+  @IsNotEmpty() @IsString() studentBloodType: string;
+  @IsNotEmpty() @IsString() fatherFullName: string;
+  @IsNotEmpty() @IsString() fatherIdentification: string;
+  @IsNotEmpty() @IsString() fatherCellPhone: string;
+  @IsNotEmpty() @IsString() fatherEmail: string;
+  @IsNotEmpty() @IsString() fatherSignatureUrl: string;
+  @IsNotEmpty() @IsString() motherFullName: string;
+  @IsNotEmpty() @IsString() motherIdentification: string;
+  @IsNotEmpty() @IsString() motherCellPhone: string;
+  @IsNotEmpty() @IsString() motherEmail: string;
+  @IsNotEmpty() @IsString() motherSignatureUrl: string;
+  @IsBoolean() hasOtherRep: boolean;
+  @IsOptional() @IsString() repFullName?: string;
+  @IsOptional() @IsString() repIdentification?: string;
+  @IsOptional() @IsString() repCellPhone?: string;
+  @IsOptional() @IsString() repRelation?: string;
+  @IsOptional() @IsString() repSignatureUrl?: string;
+  @IsNotEmpty() @IsString() financialResponsible: string;
+  @IsBoolean() hasExternalSupport: boolean;
+  @IsOptional() @IsString() supportTypes?: string;
+  @IsOptional() @IsString() supportDates?: string;
+  @IsBoolean() isTakingPsychotropic: boolean;
+  @IsOptional() @IsString() psychotropicDrug?: string;
+  @IsOptional() @IsString() psychotropicDose?: string;
+  @IsOptional() @IsString() otherTreatments?: string;
+  @IsBoolean() acceptedContract: boolean;
+  @IsBoolean() authorizeImage: boolean;
+  @IsOptional() @IsString() signature?: string;
+}

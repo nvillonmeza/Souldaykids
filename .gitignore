@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.venv/
+venv/
+
+# Secrets & Environment files (NEVER commit to public repo)
+.env
+.env.*
+!.env.example
+docker-compose.yml
+docker-compose-kids.yml
+CREDENCIALES_Y_QA_ROLES.md
+handoff.md
+test_logins.sh
+scripts/reset-admin-password.js
+apps/api/prisma/test.prisma
+.codex/
+
+# Production Data, Uploads, Backups & Logs
+apps/api/uploads/
+backups/
+logs/
+scratch/
+*.tar.gz
+*.zip
+*.dump
+*.sql
+*.pem
+*.key
+
+# Temporary / legacy root scripts & artifacts
+*.py
+activate_students.js
+check_students.js
+clean_student.js
+get_error.js
+get_logs.js
+get_tenant.js
+mod.js
+screenshot_*.js
+simulate_registration.js
+test_puppeteer.js
+check.txt
+autorizacion_soulday*
+
+# Build Outputs & Caches
+.next/
+.turbo/
+.expo/
+.vercel/
+out/
+build/
+dist/
+coverage/
+
+# Debug & OS
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+._*
