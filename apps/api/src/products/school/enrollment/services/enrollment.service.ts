@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '@core/database/prisma.service';
-import { TransactionalMailService } from '@core/common/services/transactional-mail.service';
+import { QueueService } from '@core/common/services/queue.service';
 import { CreateEnrollmentDto } from '../dto/create-enrollment.dto';
 import { EnrollmentStatus, UserRole, UserStatus } from '@prisma/client';
 
@@ -8,7 +8,7 @@ import { EnrollmentStatus, UserRole, UserStatus } from '@prisma/client';
 export class EnrollmentService {
   constructor(
     private prisma: PrismaService,
-    private mailService: TransactionalMailService,
+    private queueService: QueueService,
   ) {}
 
   async enroll(tenantId: string, dto: CreateEnrollmentDto) {
@@ -91,8 +91,8 @@ export class EnrollmentService {
           .filter(Boolean)
           .join(' ')
           .trim();
-        this.mailService
-          .sendEnrollmentWelcomeEmail({
+        this.queueService
+          .enqueueEnrollmentWelcome({
             to: parentEmail,
             parentName: sg.guardian?.user?.fullName || 'Representante',
             studentName: studentName || 'tu pequeño/a',

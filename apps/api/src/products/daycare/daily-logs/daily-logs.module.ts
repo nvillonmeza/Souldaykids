@@ -4,7 +4,6 @@ import { memoryStorage } from 'multer';
 import { DailyLogService } from './services/daily-log.service';
 import { DailyLogController } from './controllers/daily-log.controller';
 import { DatabaseModule } from '@core/database/database.module';
-import { MediaStorageService } from '@core/common/services/media-storage.service';
 
 @Module({
   imports: [
@@ -12,6 +11,6 @@ import { MediaStorageService } from '@core/common/services/media-storage.service
     MulterModule.register({ storage: memoryStorage() }),
   ],
   controllers: [DailyLogController],
-  providers: [DailyLogService, MediaStorageService],
+  providers: [DailyLogService],
 })
 export class DailyLogsModule {}

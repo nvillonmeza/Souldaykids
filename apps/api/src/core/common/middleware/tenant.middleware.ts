@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaService } from '../../database/prisma.service';
+import { RedisService } from '../services/redis.service';
 
 export interface RequestWithTenant extends Request {
   tenant: any;
@@ -16,32 +17,40 @@ interface CachedTenant {
   expiresAt: number;
 }
 
-const TENANT_CACHE_TTL_MS = 60 * 1000; // 60 segundos
+const TENANT_CACHE_TTL_SECONDS = 60;
+const TENANT_CACHE_TTL_MS = TENANT_CACHE_TTL_SECONDS * 1000;
 const RESERVED_SUBDOMAINS = new Set(['www', 'educations', 'mail', 'api', 'admin']);
 
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {
   private readonly logger = new Logger(TenantMiddleware.name);
-  private readonly cache = new Map<string, CachedTenant>();
+  private readonly memoryCache = new Map<string, CachedTenant>();
   private readonly defaultSlug = process.env.DEFAULT_TENANT_SLUG || 'soulday';
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
-  private getCached(key: string): any | null {
-    const entry = this.cache.get(key);
+  private async getCached(key: string): Promise<any | null> {
+    const redisHit = await this.redis.getJson<any>(`tenant:v1:${key}`);
+    if (redisHit) return redisHit;
+
+    const entry = this.memoryCache.get(key);
     if (!entry) return null;
     if (Date.now() > entry.expiresAt) {
-      this.cache.delete(key);
+      this.memoryCache.delete(key);
       return null;
     }
     return entry.tenant;
   }
 
-  private setCached(key: string, tenant: any): void {
-    this.cache.set(key, {
+  private async setCached(key: string, tenant: any): Promise<void> {
+    this.memoryCache.set(key, {
       tenant,
       expiresAt: Date.now() + TENANT_CACHE_TTL_MS,
     });
+    await this.redis.setJson(`tenant:v1:${key}`, tenant, TENANT_CACHE_TTL_SECONDS);
   }
 
   async use(req: RequestWithTenant, res: Response, next: NextFunction) {
@@ -59,7 +68,7 @@ export class TenantMiddleware implements NestMiddleware {
       .replace(/^www\./, '');
 
     const cacheKey = headerTenantId ? `id:${headerTenantId}` : `host:${rawHost || this.defaultSlug}`;
-    const cached = this.getCached(cacheKey);
+    const cached = await this.getCached(cacheKey);
     if (cached) {
       req.tenant = cached;
       return next();
@@ -102,7 +111,7 @@ export class TenantMiddleware implements NestMiddleware {
       throw new NotFoundException('Institución no configurada correctamente.');
     }
 
-    this.setCached(cacheKey, tenant);
+    await this.setCached(cacheKey, tenant);
     req.tenant = tenant;
     next();
   }

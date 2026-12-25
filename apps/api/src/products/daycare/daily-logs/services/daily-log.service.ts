@@ -12,7 +12,7 @@ export class DailyLogService {
 
   // ─── Upload de media (foto o video) ────────────────────────────────────────
   async uploadMedia(tenantId: string, file: Express.Multer.File): Promise<{ url: string }> {
-    const stored = this.mediaStorage.saveUploadedFile(tenantId, 'daily-logs', file);
+    const stored = await this.mediaStorage.saveUploadedFile(tenantId, 'daily-logs', file);
     return { url: stored.url };
   }
 

@@ -475,19 +475,19 @@ export class StudentService {
     const persistedDto = {
       ...dto,
       ...(dto.studentPhotoUrl !== undefined
-        ? { studentPhotoUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.studentPhotoUrl) }
+        ? { studentPhotoUrl: await this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.studentPhotoUrl) }
         : {}),
       ...(dto.fatherSignatureUrl !== undefined
-        ? { fatherSignatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.fatherSignatureUrl) }
+        ? { fatherSignatureUrl: await this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.fatherSignatureUrl) }
         : {}),
       ...(dto.motherSignatureUrl !== undefined
-        ? { motherSignatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.motherSignatureUrl) }
+        ? { motherSignatureUrl: await this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.motherSignatureUrl) }
         : {}),
       ...(dto.repSignatureUrl !== undefined
-        ? { repSignatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.repSignatureUrl) }
+        ? { repSignatureUrl: await this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.repSignatureUrl) }
         : {}),
       ...(dto.signatureUrl !== undefined
-        ? { signatureUrl: this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.signatureUrl) }
+        ? { signatureUrl: await this.mediaStorage.saveBase64Image(tenantId, 'admissions', dto.signatureUrl) }
         : {}),
     };
 
@@ -564,7 +564,7 @@ export class StudentService {
           studentBirthDate: data.studentBirthDate || null,
           studentBirthPlace: data.studentBirthPlace || null,
           studentAddress: data.studentAddress?.trim() || null,
-          studentPhotoUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.studentPhotoUrl),
+          studentPhotoUrl: await this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.studentPhotoUrl),
           studentBloodType: studentBloodType || null,
           courseApplied: data.courseApplied || null,
           period: data.period || '2026',
@@ -574,20 +574,20 @@ export class StudentService {
           fatherIdentification: data.fatherIdentification?.trim() || null,
           fatherCellPhone: data.fatherCellPhone?.trim() || null,
           fatherEmail: data.fatherEmail?.trim().toLowerCase() || null,
-          fatherSignatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.fatherSignatureUrl),
+          fatherSignatureUrl: await this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.fatherSignatureUrl),
 
           motherFullName: data.motherFullName?.trim() || null,
           motherIdentification: data.motherIdentification?.trim() || null,
           motherCellPhone: data.motherCellPhone?.trim() || null,
           motherEmail: data.motherEmail?.trim().toLowerCase() || null,
-          motherSignatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.motherSignatureUrl),
+          motherSignatureUrl: await this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.motherSignatureUrl),
 
           hasOtherRep: Boolean(data.hasOtherRep),
           repFullName: data.repFullName?.trim() || null,
           repIdentification: data.repIdentification?.trim() || null,
           repCellPhone: data.repCellPhone?.trim() || null,
           repRelation: data.repRelation?.trim() || null,
-          repSignatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.repSignatureUrl),
+          repSignatureUrl: await this.mediaStorage.saveBase64Image(tenant.id, 'admissions', data.repSignatureUrl),
 
           financialResponsible: data.financialResponsible || 'DAD',
           hasExternalSupport: Boolean(data.hasExternalSupport),
@@ -600,7 +600,7 @@ export class StudentService {
 
           acceptedContract: data.acceptedContract === true || data.acceptedContract === 'true',
           authorizeImage: data.authorizeImage === true || data.authorizeImage === 'true',
-          signatureUrl: this.mediaStorage.saveBase64Image(tenant.id, 'admissions', signature || data.signatureUrl),
+          signatureUrl: await this.mediaStorage.saveBase64Image(tenant.id, 'admissions', signature || data.signatureUrl),
           submittedAt: new Date(),
         }
       });

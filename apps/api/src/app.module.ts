@@ -9,6 +9,7 @@ import { AppService } from './app.service';
 
 // Core Modules (Shared foundation)
 import { DatabaseModule } from '@core/database/database.module';
+import { InfrastructureModule } from '@core/common/infrastructure.module';
 import { AuthModule } from '@core/auth/auth.module';
 import { TenantsModule } from '@core/tenants/tenants.module';
 import { BulletinModule } from '@core/bulletin/bulletin.module';
@@ -34,6 +35,7 @@ import { TasksModule } from '@products/school/tasks/tasks.module';
 // Core modules always active
 const coreModules = [
   DatabaseModule,
+  InfrastructureModule,
   AuthModule,
   TenantsModule,
   BulletinModule,
