@@ -32,12 +32,48 @@ async function bootstrap() {
   const httpAdapter = app.get(HttpAdapterHost);
   app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
 
-  const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:3001')
+  // Security headers + lightweight rate limiting on auth & public registration
+  const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+  app.use((req: any, res: any, next: any) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+    if (req.method === 'POST' && (req.path === '/auth/login' || req.path === '/enrollment/public-registration')) {
+      const ip = (req.headers['x-forwarded-for']?.split(',')[0] || req.ip || 'unknown').trim();
+      const key = `${req.path}:${ip}`;
+      const now = Date.now();
+      const windowMs = req.path === '/auth/login' ? 5 * 60 * 1000 : 10 * 60 * 1000;
+      const maxReqs = req.path === '/auth/login' ? 25 : 15;
+      const entry = rateBuckets.get(key);
+
+      if (!entry || now > entry.resetAt) {
+        rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      } else {
+        entry.count += 1;
+        if (entry.count > maxReqs) {
+          return res.status(429).json({
+            statusCode: 429,
+            message: 'Demasiados intentos. Espera unos minutos antes de reintentar.',
+          });
+        }
+      }
+    }
+    next();
+  });
+
+  const corsOrigins = (process.env.CORS_ORIGIN ?? 'https://souldaykids.com,https://www.souldaykids.com,https://educations.souldaykids.com,http://localhost:3100')
     .split(',')
-    .map((o) => o.trim());
+    .map((o) => o.trim())
+    .filter(Boolean);
 
   app.enableCors({
-    origin: true, // Permitir todos los orígenes en esta fase de estabilización del VPS
+    origin: (origin, callback) => {
+      if (!origin || corsOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS bloqueado para origen: ${origin}`), false);
+    },
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
