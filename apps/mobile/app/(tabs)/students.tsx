@@ -145,7 +145,7 @@ export default function StudentsScreen() {
                                             style={styles.privateLogActionBtn}
                                             onPress={() => {
                                                 closeModal();
-                                                router.push('/(tabs)/staff-log');
+                                                router.push('/(tabs)/staff-log' as any);
                                             }}
                                         >
                                             <View style={styles.privateLogIconBox}>

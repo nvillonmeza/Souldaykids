@@ -7,7 +7,7 @@ import api from '../../lib/api';
 import { useAuth } from '@/context/AuthContext';
 
 const { width, height } = Dimensions.get('window');
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://souldaykids.com/api-backoffice';
 
 // Preschool daily routine mockup
 const PRESCHOOL_ROUTINE = [
@@ -100,8 +100,8 @@ export default function HomeScreen() {
 
   if (loading) return null;
 
-  const primaryColor = tenant?.settings?.primaryColor || (isPreschool ? '#ec4899' : '#1e40af');
-  const secondaryColor = tenant?.settings?.secondaryColor || (isPreschool ? '#f472b6' : '#3b82f6');
+  const primaryColor = '#f97316';
+  const secondaryColor = '#fb923c';
 
   return (
     <View style={{ flex: 1 }}>
@@ -256,7 +256,7 @@ export default function HomeScreen() {
           {(isAdmin || isTeacher) && (
             <TouchableOpacity 
               style={[styles.actionCard, { backgroundColor: '#fdf2f8', borderColor: '#fbcfe8', borderWidth: 1, marginTop: 12 }]}
-              onPress={() => router.push('/(tabs)/staff-log')}
+              onPress={() => router.push('/(tabs)/staff-log' as any)}
             >
               <View style={[styles.actionIcon, { backgroundColor: '#fce7f3' }]}>
                 <ShieldAlert size={20} color="#db2777" />
@@ -269,8 +269,8 @@ export default function HomeScreen() {
             </TouchableOpacity>
           )}
 
-          {/* ADMIN SPECIFIC STATS */}
-          {isAdmin && (
+          {/* ADMIN SPECIFIC STATS (solo si NO es Preschool para evitar pantalla de pagos vacía) */}
+          {isAdmin && !isPreschool && (
             <TouchableOpacity 
               style={[styles.actionCard, { backgroundColor: '#f0fdf4', borderColor: '#dcfce7', borderWidth: 1 }]}
               onPress={() => router.push('/(tabs)/finances')}
@@ -290,9 +290,7 @@ export default function HomeScreen() {
           <View style={styles.announcementHeader}>
             <Text style={styles.sectionTitle}>Comunicados</Text>
             {announcements.length > 0 && (
-              <TouchableOpacity>
-                <Text style={styles.seeAllText}>Recientes</Text>
-              </TouchableOpacity>
+              <Text style={styles.seeAllText}>Recientes</Text>
             )}
           </View>
 
@@ -367,25 +365,27 @@ export default function HomeScreen() {
               <>
                 <TouchableOpacity style={styles.actionCard} onPress={() => setScheduleModalVisible(true)}>
                   <View style={styles.actionIcon}>
-                    <BookOpen size={20} color="#1e40af" />
+                    <BookOpen size={20} color="#f97316" />
                   </View>
                   <View style={styles.actionTextContent}>
-                    <Text style={styles.actionLabel}>Horario de Clases</Text>
-                    <Text style={styles.actionSub}>Consulta tus horas y docentes</Text>
+                    <Text style={styles.actionLabel}>Rutina Diaria de Guardería</Text>
+                    <Text style={styles.actionSub}>Horarios de alimentación, juego y siesta</Text>
                   </View>
                   <ChevronRight size={20} color="#94a3b8" />
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/(tabs)/finances')}>
-                  <View style={styles.actionIcon}>
-                    <CreditCard size={20} color="#1e40af" />
-                  </View>
-                  <View style={styles.actionTextContent}>
-                    <Text style={styles.actionLabel}>Historial de Pagos</Text>
-                    <Text style={styles.actionSub}>Recibos y comprobantes</Text>
-                  </View>
-                  <ChevronRight size={20} color="#94a3b8" />
-                </TouchableOpacity>
+                {!isPreschool && (
+                  <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/(tabs)/finances')}>
+                    <View style={styles.actionIcon}>
+                      <CreditCard size={20} color="#1e40af" />
+                    </View>
+                    <View style={styles.actionTextContent}>
+                      <Text style={styles.actionLabel}>Historial de Pagos</Text>
+                      <Text style={styles.actionSub}>Recibos y comprobantes</Text>
+                    </View>
+                    <ChevronRight size={20} color="#94a3b8" />
+                  </TouchableOpacity>
+                )}
 
                 <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/messages')}>
                   <View style={styles.actionIcon}>
@@ -403,17 +403,15 @@ export default function HomeScreen() {
 
           <View style={styles.bannerContainer}>
             <LinearGradient
-              colors={isPreschool ? ['#ec4899', '#9d174d'] : ['#0f172a', '#1e293b']}
+              colors={['#0f172a', '#1e293b']}
               style={styles.banner}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
             >
               <View>
-                <Text style={styles.bannerTitle}>
-                  {isPreschool ? 'Comunidad Preschool' : 'Plan de Pensión 2026'}
-                </Text>
+                <Text style={styles.bannerTitle}>Comunidad SoulDay Kids</Text>
                 <Text style={styles.bannerDesc}>
-                  {isPreschool ? 'Mantente conectado con el progreso de cada pequeño.' : 'Ya puedes domiciliar tus pagos con tarjeta.'}
+                  Acompaña cada sonrisa, comida y avance diario de tu pequeño en tiempo real.
                 </Text>
               </View>
             </LinearGradient>

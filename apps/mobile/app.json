@@ -1,23 +1,38 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
-    "version": "1.0.0",
+    "name": "SoulDay Kids",
+    "slug": "soulday-kids",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
-    "userInterfaceStyle": "automatic",
+    "scheme": "souldaykids",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.souldaykids.app",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "SoulDay Kids usa la cámara para tomar fotos y videos de actividades escolares en la bitácora diaria y escanear carnets QR de entrega segura.",
+        "NSPhotoLibraryUsageDescription": "SoulDay Kids accede a tu galería para adjuntar fotos y videos de las actividades del alumno en la bitácora diaria.",
+        "NSMicrophoneUsageDescription": "SoulDay Kids utiliza el micrófono únicamente al grabar videos cortos de actividades para la bitácora diaria."
+      }
     },
     "android": {
+      "package": "com.souldaykids.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FDFBF7",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO"
+      ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
@@ -33,16 +48,27 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#FDFBF7",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#0F172A"
           }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SoulDay Kids accede a tus fotos para compartir actividades en la bitácora diaria.",
+          "cameraPermission": "SoulDay Kids usa la cámara para capturar fotos y videos de la bitácora diaria."
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "apiUrl": "https://souldaykids.com/api-backoffice",
+      "privacyPolicyUrl": "https://souldaykids.com/privacidad"
     }
   }
 }
