@@ -199,7 +199,7 @@ export default function DailyLogScreen() {
     if (fetching) {
         return (
             <View style={styles.center}>
-                <ActivityIndicator size="large" color="#ec4899" />
+                <ActivityIndicator size="large" color="#f97316" />
             </View>
         );
     }
@@ -209,7 +209,7 @@ export default function DailyLogScreen() {
     return (
         <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
             {/* Header */}
-            <LinearGradient colors={['#ec4899', '#f472b6']} style={styles.header}>
+            <LinearGradient colors={['#f97316', '#fb923c']} style={styles.header}>
                 <Text style={styles.headerTitle}>Registro Diario</Text>
                 <Text style={styles.headerSub}>Informa a los papitos sobre el día</Text>
             </LinearGradient>
@@ -298,7 +298,7 @@ export default function DailyLogScreen() {
                         {/* Botón agregar más (si no llegó al límite) */}
                         {canAddMore && (
                             <TouchableOpacity style={styles.addMoreBtn} onPress={handlePickMedia}>
-                                <Plus size={28} color="#ec4899" />
+                                <Plus size={28} color="#f97316" />
                                 <Text style={styles.addMoreText}>Añadir</Text>
                             </TouchableOpacity>
                         )}
@@ -308,7 +308,7 @@ export default function DailyLogScreen() {
                 {/* Botón principal de agregar media (cuando no hay ninguna) */}
                 {mediaItems.length === 0 && (
                     <TouchableOpacity style={styles.mediaPickerBtn} onPress={handlePickMedia}>
-                        <Camera size={22} color="#ec4899" />
+                        <Camera size={22} color="#f97316" />
                         <Text style={styles.mediaPickerText}>Adjuntar foto o video</Text>
                         <Text style={styles.mediaPickerHint}>hasta {MAX_MEDIA} archivos</Text>
                     </TouchableOpacity>
@@ -339,7 +339,7 @@ export default function DailyLogScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#fdfcfe' },
+    container: { flex: 1, backgroundColor: '#fdfbf7' },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 
     // Header
@@ -361,18 +361,18 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 100,
-        backgroundColor: '#ec489915',
+        backgroundColor: '#fff7ed',
     },
     selectAllText: {
         fontSize: 12,
         fontWeight: '700',
-        color: '#ec4899',
+        color: '#ea580c',
     },
 
     // Alumnos
     studentList: { marginBottom: 8 },
     studentCard: { alignItems: 'center', marginRight: 16, padding: 10, borderRadius: 20, borderWidth: 2, borderColor: '#f1f5f9' },
-    studentCardActive: { borderColor: '#ec4899', backgroundColor: '#ec489910' },
+    studentCardActive: { borderColor: '#f97316', backgroundColor: '#fff7ed' },
     avatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
     avatarText: { fontSize: 18, fontWeight: 'bold', color: '#64748b' },
     studentName: { fontSize: 13, fontWeight: '600', color: '#1e293b' },

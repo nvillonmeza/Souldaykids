@@ -8,7 +8,7 @@ import { Utensils, Moon, ShieldCheck, Baby, Clock, Heart, Image as ImageIcon, Vi
 import { LinearGradient } from 'expo-linear-gradient';
 import api from '@/lib/api';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://souldaykids.com/api-backoffice';
 
 const ICONS: Record<string, { icon: any; color: string; label: string }> = {
     FOOD:   { icon: Utensils,    color: '#f59e0b', label: 'Alimentación' },
@@ -136,7 +136,7 @@ export default function TimelineScreen() {
     if (loading) {
         return (
             <View style={styles.center}>
-                <ActivityIndicator size="large" color="#ec4899" />
+                <ActivityIndicator size="large" color="#f97316" />
             </View>
         );
     }
@@ -144,10 +144,10 @@ export default function TimelineScreen() {
     return (
         <ScrollView
             style={styles.container}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ec4899" />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#f97316" />}
         >
             {/* Header */}
-            <LinearGradient colors={['#ec4899', '#f472b6']} style={styles.header}>
+            <LinearGradient colors={['#f97316', '#fb923c']} style={styles.header}>
                 <Text style={styles.headerTitle}>Bitácora de Mi Peque</Text>
                 <Text style={styles.headerSub}>Actualizaciones en tiempo real</Text>
             </LinearGradient>
@@ -201,7 +201,7 @@ export default function TimelineScreen() {
                                     {/* Nombre del alumno */}
                                     {studentName !== '' && (
                                         <View style={styles.studentBadge}>
-                                            <Baby size={12} color="#ec4899" />
+                                            <Baby size={12} color="#ea580c" />
                                             <Text style={styles.studentBadgeText}>{studentName}</Text>
                                         </View>
                                     )}
@@ -274,7 +274,7 @@ export default function TimelineScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#fdfcfe' },
+    container: { flex: 1, backgroundColor: '#fdfbf7' },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 
     // Header
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     // Alumno badge
     studentBadge: {
         flexDirection: 'row', alignItems: 'center', gap: 4,
-        backgroundColor: '#fdf2f8', paddingHorizontal: 10, paddingVertical: 4,
+        backgroundColor: '#fff7ed', paddingHorizontal: 10, paddingVertical: 4,
         borderRadius: 100, alignSelf: 'flex-start', marginBottom: 10,
     },
     studentBadgeText: { fontSize: 12, fontWeight: '700', color: '#ec4899' },

@@ -55,13 +55,13 @@ export default function StudentsScreen() {
     };
 
     const isPreschool = tenant?.educationLevel === 'PRESCHOOL';
-    const primaryColor = isPreschool ? '#ec4899' : '#2563eb';
+    const primaryColor = '#f97316';
 
     if (loading) return <View style={styles.center}><ActivityIndicator size="large" color={primaryColor} /></View>;
 
     return (
         <View style={styles.container}>
-            <LinearGradient colors={[primaryColor, isPreschool ? '#f472b6' : '#60a5fa']} style={styles.header}>
+            <LinearGradient colors={['#f97316', '#fb923c']} style={styles.header}>
                 <Text style={styles.headerTitle}>Mis Alumnos</Text>
                 <Text style={styles.headerSub}>Gestión y Contactos</Text>
             </LinearGradient>
@@ -169,7 +169,7 @@ export default function StudentsScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#fdfcfe' },
+    container: { flex: 1, backgroundColor: '#fdfbf7' },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     header: { padding: 30, paddingTop: 60, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
     headerTitle: { fontSize: 24, fontWeight: '800', color: 'white' },
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     subtext: { fontSize: 13, color: '#94a3b8' },
 
     // Modal
-    modalContainer: { flex: 1, backgroundColor: '#fdfcfe' },
+    modalContainer: { flex: 1, backgroundColor: '#fdfbf7' },
     modalHeader: { padding: 20, paddingTop: 50, flexDirection: 'row', alignItems: 'center', gap: 16 },
     closeBtn: { padding: 4 },
     modalTitle: { fontSize: 20, fontWeight: '700', color: 'white' },

@@ -14,7 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import api from '@/lib/api';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://souldaykids.com/api-backoffice';
 const MAX_MEDIA = 3;
 
 interface Student {
@@ -98,7 +98,7 @@ export default function StaffLogScreen() {
     const [deleting, setDeleting] = useState(false);
 
     const isPreschool = tenant?.educationLevel === 'PRESCHOOL';
-    const primaryColor = isPreschool ? '#ec4899' : '#2563eb';
+    const primaryColor = '#f97316';
 
     useEffect(() => {
         loadData();
@@ -407,7 +407,7 @@ export default function StaffLogScreen() {
     return (
         <View style={styles.container}>
             {/* Cabecera */}
-            <LinearGradient colors={[primaryColor, isPreschool ? '#f472b6' : '#3b82f6']} style={styles.header}>
+            <LinearGradient colors={['#f97316', '#fb923c']} style={styles.header}>
                 <View style={styles.headerTop}>
                     <View style={{ flex: 1 }}>
                         <View style={styles.badgePrivado}>
@@ -693,7 +693,7 @@ export default function StaffLogScreen() {
             >
                 <View style={styles.modalContainer}>
                     {/* Header del Modal */}
-                    <LinearGradient colors={[primaryColor, isPreschool ? '#f472b6' : '#3b82f6']} style={styles.modalHeader}>
+                    <LinearGradient colors={['#f97316', '#fb923c']} style={styles.modalHeader}>
                         <View style={{ flex: 1 }}>
                             <Text style={styles.modalHeaderTitle}>Nuevo Registro en Bitácora</Text>
                             <Text style={styles.modalHeaderSubtitle}>Solo visible para profesoras y directivos</Text>
