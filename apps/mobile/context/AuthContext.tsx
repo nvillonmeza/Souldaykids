@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import api from '../lib/api';
 
@@ -32,11 +33,28 @@ interface AuthContextType extends AuthState {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Helpers de SecureStore
+// Helpers multiplataforma: localStorage en Web, SecureStore cifrado en iOS/Android
 const store = {
-    set: (key: string, value: string) => SecureStore.setItemAsync(key, value),
-    get: (key: string) => SecureStore.getItemAsync(key),
-    del: (key: string) => SecureStore.deleteItemAsync(key),
+    set: async (key: string, value: string) => {
+        if (Platform.OS === 'web') {
+            if (typeof window !== 'undefined') window.localStorage.setItem(key, value);
+            return;
+        }
+        return SecureStore.setItemAsync(key, value);
+    },
+    get: async (key: string): Promise<string | null> => {
+        if (Platform.OS === 'web') {
+            return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+        }
+        return SecureStore.getItemAsync(key);
+    },
+    del: async (key: string) => {
+        if (Platform.OS === 'web') {
+            if (typeof window !== 'undefined') window.localStorage.removeItem(key);
+            return;
+        }
+        return SecureStore.deleteItemAsync(key);
+    },
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
